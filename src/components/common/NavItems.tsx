@@ -10,23 +10,30 @@ import {
   CreditCard,
 } from 'lucide-react'
 import { cn } from 'cn'
+import { useCurrentUser } from '@/hooks/useCurrentUser'
 
 const NAV_ITEMS = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/requests/new', label: 'New Request', icon: PlusCircle },
-  { href: '/requests', label: 'My Requests', icon: FileText },
-  { href: '/inbox', label: 'Approval Inbox', icon: Inbox },
-  { href: '/finance', label: 'Finance', icon: CreditCard },
+  { href: '/dashboard',    label: 'Dashboard',      icon: LayoutDashboard, roles: null },
+  { href: '/requests/new', label: 'New Request',    icon: PlusCircle,      roles: ['employee', 'manager'] },
+  { href: '/requests',     label: 'My Requests',    icon: FileText,        roles: ['employee', 'manager'] },
+  { href: '/inbox',        label: 'Approval Inbox', icon: Inbox,           roles: ['manager', 'nadia'] },
+  { href: '/finance',      label: 'Finance',        icon: CreditCard,      roles: ['finance'] },
 ]
 
 type NavItemsProps = { onNavigate?: () => void }
 
 export function NavItems({ onNavigate }: NavItemsProps) {
   const pathname = usePathname()
+  const user = useCurrentUser()
+  const role = user?.role ?? null
+
+  const visible = NAV_ITEMS.filter(item =>
+    item.roles === null || (role && item.roles.includes(role))
+  )
 
   return (
     <nav className="flex flex-col gap-0.5">
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+      {visible.map(({ href, label, icon: Icon }) => {
         const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(href))
         return (
           <Link
@@ -35,9 +42,7 @@ export function NavItems({ onNavigate }: NavItemsProps) {
             onClick={onNavigate}
             className={cn(
               'flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors',
-              active
-                ? 'font-medium'
-                : 'hover:bg-slate-50'
+              active ? 'font-medium' : 'hover:bg-slate-50'
             )}
             style={active
               ? { backgroundColor: '#eff6ff', color: '#1d4ed8' }
