@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Orvane Spend Approval — Frontend
 
-## Getting Started
+Next.js 16 frontend for the Orvane internal spend approval system.
 
-First, run the development server:
+## Tech stack
+
+- **Framework**: Next.js 16 (App Router, TypeScript)
+- **Styling**: Tailwind CSS v4
+- **UI components**: shadcn/ui (Base UI primitives)
+- **Data fetching**: TanStack React Query v5
+- **Forms**: React Hook Form + Zod
+- **Charts**: Recharts (via shadcn chart)
+- **Icons**: Lucide React, Lordicon (`@lordicon/react`)
+- **Notifications**: Sonner
+
+## Prerequisites
+
+- Node.js 20 or later
+- The backend API running (see `spend-approval-backend`)
+
+## Installation
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Install dependencies
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a `.env.local` file at the project root:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
 
-## Learn More
+## Running the app
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+# Development server
+npm run dev
+# or if npm scripts have issues with your Node version:
+node node_modules/next/dist/bin/next dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Demo accounts
 
-## Deploy on Vercel
+| Role      | Email                       | Password   |
+|-----------|-----------------------------|------------|
+| Employee  | employee@orvane.example     | password   |
+| Manager   | manager@orvane.example      | password   |
+| Approver  | nadia@orvane.example        | password   |
+| Finance   | finance@orvane.example      | password   |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+├── app/                    # Next.js App Router pages
+│   ├── (app)/              # Authenticated layout (sidebar + header)
+│   │   ├── dashboard/
+│   │   ├── requests/
+│   │   ├── inbox/
+│   │   └── finance/
+│   └── sign-in/
+├── components/
+│   ├── common/             # Shared layout components (sidebar, nav, banner)
+│   ├── form/               # Reusable form field wrappers
+│   └── ui/                 # shadcn/ui primitives
+├── features/               # Feature-scoped components, hooks, services
+│   ├── dashboard/
+│   ├── requests/
+│   ├── inbox/
+│   ├── finance/
+│   └── sign-in/
+└── providers/              # React context providers (QueryProvider)
+```
+
+## Building for production
+
+```bash
+npm run build
+npm start
+```
