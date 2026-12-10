@@ -93,11 +93,19 @@ export function InboxList() {
         </span>
       </div>
 
-      {/* Grid of cards */}
+      {/* Grid of cards — overdue floated to top */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {state.data.map((req, i) => (
-          <InboxCard key={req.id} request={req} onDone={removeItem} index={i} />
-        ))}
+        {[...state.data]
+          .sort((a, b) => {
+            const aOverdue = Date.now() - new Date(a.submitted_at).getTime() > 24 * 3_600_000
+            const bOverdue = Date.now() - new Date(b.submitted_at).getTime() > 24 * 3_600_000
+            if (aOverdue && !bOverdue) return -1
+            if (!aOverdue && bOverdue) return 1
+            return new Date(a.submitted_at).getTime() - new Date(b.submitted_at).getTime()
+          })
+          .map((req, i) => (
+            <InboxCard key={req.id} request={req} onDone={removeItem} index={i} />
+          ))}
       </div>
     </div>
   )

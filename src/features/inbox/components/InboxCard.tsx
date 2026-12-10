@@ -2,7 +2,22 @@
 
 import { useState } from 'react'
 import { formatCurrency, relativeDate } from '@/lib/format'
-import { Clock, ExternalLink, FileText } from 'lucide-react'
+import { AlertTriangle, Clock, ExternalLink, FileText } from 'lucide-react'
+
+const SLA_MS = 24 * 60 * 60 * 1000
+
+function getHoursOverdue(submittedAt: string): number | null {
+  const ms = Date.now() - new Date(submittedAt).getTime()
+  if (ms < SLA_MS) return null
+  return Math.floor((ms - SLA_MS) / 3_600_000)
+}
+
+function formatOverdue(hours: number): string {
+  if (hours < 24) return `${hours}h overdue`
+  const days = Math.floor(hours / 24)
+  const rem = hours % 24
+  return rem > 0 ? `${days}d ${rem}h overdue` : `${days}d overdue`
+}
 import { approveRequest } from '../services/inbox.service'
 import { ApprovalActions } from './ApprovalActions'
 import { RejectDialog } from './RejectDialog'
@@ -25,6 +40,7 @@ export function InboxCard({ request: req, onDone, index }: InboxCardProps) {
   const [isApproving, setIsApproving] = useState(false)
   const [rejectOpen, setRejectOpen] = useState(false)
   const [approveError, setApproveError] = useState<string | null>(null)
+  const hoursOverdue = getHoursOverdue(req.submitted_at)
 
   const avatarBg = AVATAR_BG[index % AVATAR_BG.length]
   const avatarFg = AVATAR_FG[index % AVATAR_FG.length]
@@ -46,8 +62,15 @@ export function InboxCard({ request: req, onDone, index }: InboxCardProps) {
       className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md animate-in fade-in-0 slide-in-from-bottom-2"
       style={{ animationFillMode: 'both', animationDuration: '300ms', animationDelay: `${index * 50}ms` }}
     >
-      {/* Top accent bar based on approval step */}
-      <div className="h-1 w-full" style={{ background: 'linear-gradient(90deg, #2563eb, #60a5fa)' }} />
+      {/* Top accent bar — orange if overdue, blue otherwise */}
+      <div
+        className="h-1 w-full"
+        style={{
+          background: hoursOverdue !== null
+            ? 'linear-gradient(90deg, #ea580c, #fb923c)'
+            : 'linear-gradient(90deg, #2563eb, #60a5fa)',
+        }}
+      />
 
       <div className="p-5">
         {/* Header: requester info + amount */}
@@ -73,17 +96,26 @@ export function InboxCard({ request: req, onDone, index }: InboxCardProps) {
             </div>
           </div>
 
-          {/* Amount + step badge */}
+          {/* Amount + badges */}
           <div className="flex flex-col items-end gap-1.5 shrink-0">
             <span className="text-xl font-black tabular-nums" style={{ color: '#0f172a' }}>
               {formatCurrency(req.amount, req.currency)}
             </span>
-            <span
-              className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-              style={{ backgroundColor: '#eff6ff', color: '#1d4ed8' }}
-            >
-              {req.approval_step}
-            </span>
+            <div className="flex flex-col items-end gap-1">
+              {hoursOverdue !== null && (
+                <span className="flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                  style={{ backgroundColor: '#fff7ed', color: '#c2410c' }}>
+                  <AlertTriangle size={9} />
+                  {formatOverdue(hoursOverdue)}
+                </span>
+              )}
+              <span
+                className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                style={{ backgroundColor: '#eff6ff', color: '#1d4ed8' }}
+              >
+                {req.approval_step}
+              </span>
+            </div>
           </div>
         </div>
 
