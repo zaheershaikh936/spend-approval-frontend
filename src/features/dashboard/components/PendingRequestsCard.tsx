@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowUpRight, CheckCircle2, Clock, Inbox } from 'lucide-react'
+import { CheckCircle2, Clock, Inbox } from 'lucide-react'
 import { Card, CardHeader, CardTitle, CardAction, CardContent } from '@/components/ui/card'
 import { StatusBadge } from './StatusBadge'
 import type { PendingRequest } from '../types'
@@ -39,13 +39,10 @@ function RequestRow({ req, index }: { req: PendingRequest; index: number }) {
   const { bg, color } = AVATAR_COLORS[index % AVATAR_COLORS.length]
 
   return (
-    <Link
-      href={`/requests/${req.id}`}
-      className="group flex items-center gap-3 rounded-xl px-3 py-2.5 -mx-3 transition-all duration-200 hover:bg-blue-50 active:scale-[0.99]"
-    >
+    <div className="flex items-center gap-3 rounded-xl px-3 py-2.5 -mx-3">
       {/* Avatar */}
       <div
-        className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-transform duration-200 group-hover:scale-105"
+        className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
         style={{ backgroundColor: bg, color }}
       >
         {getInitials(req.requester_name)}
@@ -77,14 +74,7 @@ function RequestRow({ req, index }: { req: PendingRequest; index: number }) {
           <span className="text-[10px]" style={{ color: '#94a3b8' }}>{relativeDate(req.submitted_at)}</span>
         </div>
       </div>
-
-      {/* Hover arrow */}
-      <ArrowUpRight
-        size={14}
-        className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
-        style={{ color: '#2563eb' }}
-      />
-    </Link>
+    </div>
   )
 }
 
