@@ -38,14 +38,12 @@ export function DescriptionFields({ register, errors, onAiWrite, isAiLoading }: 
                 type="button"
                 onClick={onAiWrite}
                 disabled={isAiLoading}
-                onMouseEnter={() => setShowTip(true)}
-                onMouseLeave={() => setShowTip(false)}
+                onMouseEnter={(e) => { setShowTip(true); if (!isAiLoading) e.currentTarget.style.backgroundColor = '#ede9fe' }}
+                onMouseLeave={(e) => { setShowTip(false); e.currentTarget.style.backgroundColor = '#f5f3ff' }}
                 onFocus={() => setShowTip(true)}
                 onBlur={() => setShowTip(false)}
                 className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg transition-colors disabled:opacity-60"
                 style={{ color: '#7c3aed', backgroundColor: '#f5f3ff' }}
-                onMouseEnterCapture={(e) => { if (!isAiLoading) (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#ede9fe' }}
-                onMouseLeaveCapture={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#f5f3ff' }}
               >
                 {isAiLoading
                   ? <><Loader2 size={12} className="animate-spin" /> Writing with AI…</>
