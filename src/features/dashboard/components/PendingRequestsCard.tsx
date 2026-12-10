@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { CheckCircle2, Clock, Inbox } from 'lucide-react'
+import { ArrowUpRight, CheckCircle2, Clock, Inbox } from 'lucide-react'
 import { Card, CardHeader, CardTitle, CardAction, CardContent } from '@/components/ui/card'
 import { StatusBadge } from './StatusBadge'
 import type { PendingRequest } from '../types'
