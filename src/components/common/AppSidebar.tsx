@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { NavItems } from './NavItems'
-import { LogoutButton } from './LogoutButton'
 
 function OrvaneWordmark() {
   return (
@@ -28,9 +27,6 @@ export function AppSidebar() {
       </div>
       <div className="flex-1 px-3 py-4">
         <NavItems />
-      </div>
-      <div className="px-3 py-4 border-t border-slate-100">
-        <LogoutButton />
       </div>
     </aside>
   )
