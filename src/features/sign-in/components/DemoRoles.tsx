@@ -8,28 +8,28 @@ const DEMO_ROLES: DemoRole[] = [
     label: 'Employee',
     description: 'Submit requests',
     email: 'employee@orvane.example',
-    password: 'demo',
+    password: 'Test@1234',
   },
   {
     id: 'manager',
     label: 'Line Manager',
     description: 'First approver',
     email: 'manager@orvane.example',
-    password: 'demo',
+    password: 'Test@1234',
   },
   {
     id: 'nadia',
     label: 'Nadia',
     description: 'IT & high-value',
     email: 'nadia@orvane.example',
-    password: 'demo',
+    password: 'Test@1234',
   },
   {
     id: 'finance',
     label: 'Finance',
     description: 'Mark as paid',
     email: 'finance@orvane.example',
-    password: 'demo',
+    password: 'Test@1234',
   },
 ]
 

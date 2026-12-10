@@ -13,20 +13,18 @@ export function ApprovalActions({ onApprove, onReject, isApproving }: ApprovalAc
       <Button
         onClick={onApprove}
         disabled={isApproving}
-        size="sm"
-        className="flex-1 sm:flex-none gap-1.5"
+        className="flex-1 gap-1.5 h-11 sm:h-9 text-sm sm:text-xs"
       >
-        <Check size={13} strokeWidth={2.5} />
+        <Check size={15} strokeWidth={2.5} />
         {isApproving ? 'Approving…' : 'Approve'}
       </Button>
       <Button
         onClick={onReject}
         disabled={isApproving}
         variant="outline"
-        size="sm"
-        className="flex-1 sm:flex-none gap-1.5"
+        className="flex-1 gap-1.5 h-11 sm:h-9 text-sm sm:text-xs"
       >
-        <X size={13} strokeWidth={2.5} />
+        <X size={15} strokeWidth={2.5} />
         Reject
       </Button>
     </div>
