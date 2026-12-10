@@ -8,6 +8,9 @@ import { CategoryProjectFields } from './CategoryProjectFields'
 import { QuoteUpload } from './QuoteUpload'
 import { FormStepper } from './FormStepper'
 import { DraftBanner } from './DraftBanner'
+import { TemplateSelect } from '@/features/templates/components/TemplateSelect'
+import { SaveTemplateDialog } from '@/features/templates/components/SaveTemplateDialog'
+import { useTemplates } from '@/features/templates/hooks/useTemplates'
 import { useNewRequest } from '../hooks/useNewRequest'
 import { useRequestConfig } from '../hooks/useRequestConfig'
 import { useDraftSaving } from '../hooks/useDraftSaving'
@@ -43,7 +46,6 @@ const STEP_FIELDS: StepField[] = [
 
 export function NewRequestForm() {
   const [step, setStep] = useState(0)
-  // Use a ref so the discard fn is always current inside the onReset callback
   const discardRef = useRef<() => void>(() => {})
 
   const { form, isSubmitting, quoteFile, setQuoteFile, onSubmit } = useNewRequest(() => {
@@ -54,6 +56,8 @@ export function NewRequestForm() {
   const { hasDraft, savedAt, restore, discard } = useDraftSaving(form.watch, form.setValue)
   discardRef.current = discard
 
+  const { templates, saveTemplate, isSaving: isSavingTemplate, deleteTemplate } = useTemplates()
+
   const { register, control, watch, trigger, formState: { errors } } = form
   const configState = useRequestConfig()
 
@@ -61,6 +65,17 @@ export function NewRequestForm() {
   const configLoading = configState.status === 'loading'
   const selectedCategoryId = watch('category_id')
   const selectedCategory = config?.categories.find((c) => c.id === selectedCategoryId)
+
+  function loadTemplate(t: import('@/features/templates/types').RequestTemplate) {
+    form.setValue('description', t.description)
+    form.setValue('business_reason', t.business_reason)
+    form.setValue('amount', String(t.amount))
+    form.setValue('currency', t.currency)
+    form.setValue('category_id', t.category_id)
+    if (t.project_id) form.setValue('project_id', t.project_id)
+    if (t.trip_id) form.setValue('trip_id', t.trip_id)
+    setStep(0)
+  }
 
   async function goNext() {
     const fields = STEP_FIELDS[step]
@@ -84,6 +99,17 @@ export function NewRequestForm() {
           onRestore={restore}
           onDiscard={discard}
         />
+      )}
+
+      {/* Template selector — only shown when templates exist */}
+      {templates.length > 0 && (
+        <div className="flex items-center gap-2">
+          <TemplateSelect
+            templates={templates}
+            onLoad={loadTemplate}
+            onDelete={deleteTemplate}
+          />
+        </div>
       )}
 
       {/* Stepper */}
@@ -170,9 +196,24 @@ export function NewRequestForm() {
               <ChevronRight size={16} />
             </Button>
           ) : (
-            <Button type="submit" size="sm" disabled={isSubmitting}>
-              {isSubmitting ? 'Submitting…' : 'Submit request'}
-            </Button>
+            <div className="flex items-center gap-2">
+              <SaveTemplateDialog
+                formValues={{
+                  description: watch('description'),
+                  business_reason: watch('business_reason'),
+                  amount: Number(watch('amount')),
+                  currency: watch('currency'),
+                  category_id: watch('category_id'),
+                  project_id: watch('project_id'),
+                  trip_id: watch('trip_id'),
+                }}
+                onSave={saveTemplate}
+                isSaving={isSavingTemplate}
+              />
+              <Button type="submit" size="sm" disabled={isSubmitting}>
+                {isSubmitting ? 'Submitting…' : 'Submit request'}
+              </Button>
+            </div>
           )}
         </div>
       </form>
