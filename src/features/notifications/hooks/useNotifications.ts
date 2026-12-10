@@ -9,8 +9,10 @@ export function useNotifications() {
   const query = useQuery({
     queryKey: ['notifications'],
     queryFn: fetchNotifications,
-    refetchInterval: 30_000, // poll every 30s
+    refetchInterval: 30_000,
     refetchIntervalInBackground: false,
+    refetchOnMount: 'always',   // always fetch fresh when component mounts (e.g. after login)
+    refetchOnWindowFocus: true, // re-fetch when user switches back to the tab
   })
 
   const markReadMutation = useMutation({

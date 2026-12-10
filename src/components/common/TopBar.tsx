@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { NavItems } from './NavItems'
 import { NotificationBell } from '@/features/notifications/components/NotificationBell'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
+import { useQueryClient } from '@tanstack/react-query'
 
 function UserChip({ email }: { email: string }) {
   const displayName = email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
@@ -30,9 +31,11 @@ export function TopBar() {
   const [open, setOpen] = useState(false)
   const user = useCurrentUser()
   const router = useRouter()
+  const queryClient = useQueryClient()
 
   function handleLogout() {
     localStorage.removeItem('token')
+    queryClient.clear()   // wipe all cached data so next login fetches fresh
     router.push('/sign-in')
   }
 

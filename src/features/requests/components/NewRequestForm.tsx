@@ -17,6 +17,8 @@ import { useNewRequest } from '../hooks/useNewRequest'
 import { useRequestConfig } from '../hooks/useRequestConfig'
 import { useDraftSaving } from '../hooks/useDraftSaving'
 import { ChevronLeft, ChevronRight, FileText, DollarSign, Tag, Paperclip, Repeat } from 'lucide-react'
+import { useAiDescribe } from '@/features/ai/hooks/useAiDescribe'
+import { QualityScoreCard } from '@/features/ai/components/QualityScoreCard'
 
 const STEPS = [
   {
@@ -54,6 +56,7 @@ export function NewRequestForm() {
   const recurringValuesRef = useRef<null | { description: string; business_reason: string; amount: string; currency: string; category_id: string; project_id?: string; trip_id?: string }>(null)
 
   const { createRecurring } = useRecurring()
+  const { expandDescription, isLoading: isAiLoading } = useAiDescribe()
 
   const { form, isSubmitting, quoteFile, setQuoteFile, onSubmit } = useNewRequest(() => {
     if (isRecurring && recurringValuesRef.current) {
@@ -95,6 +98,18 @@ export function NewRequestForm() {
     if (t.project_id) form.setValue('project_id', t.project_id)
     if (t.trip_id) form.setValue('trip_id', t.trip_id)
     setStep(0)
+  }
+
+  async function handleAiWrite() {
+    const description = form.getValues('description')
+    if (!description || description.trim().length < 3) return
+    const categoryId = form.getValues('category_id')
+    const category = config?.categories.find((c) => c.id === categoryId)?.name
+    const result = await expandDescription(description.trim(), category)
+    if (result) {
+      form.setValue('description', result.description, { shouldValidate: true })
+      form.setValue('business_reason', result.business_reason, { shouldValidate: true })
+    }
   }
 
   async function goNext() {
@@ -152,7 +167,12 @@ export function NewRequestForm() {
       }} noValidate>
         <div className="flex flex-col gap-5 min-h-[280px]">
           {step === 0 && (
-            <DescriptionFields register={register} errors={errors} />
+            <DescriptionFields
+              register={register}
+              errors={errors}
+              onAiWrite={handleAiWrite}
+              isAiLoading={isAiLoading}
+            />
           )}
 
           {step === 1 && (
@@ -177,6 +197,15 @@ export function NewRequestForm() {
 
           {step === 3 && (
             <div className="flex flex-col gap-5">
+              <QualityScoreCard
+                input={{
+                  description: watch('description') ?? '',
+                  business_reason: watch('business_reason') ?? '',
+                  amount: Number(watch('amount') ?? 0),
+                  currency: watch('currency') ?? 'USD',
+                  category: config?.categories.find((c) => c.id === watch('category_id'))?.name,
+                }}
+              />
               <QuoteUpload file={quoteFile} onChange={setQuoteFile} />
 
               {/* Recurring toggle */}

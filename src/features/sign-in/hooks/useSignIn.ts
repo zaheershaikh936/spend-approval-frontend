@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
 import { signIn } from '../services/sign-in.service'
 import type { SignInFormValues } from '../types'
 
@@ -15,6 +16,7 @@ const schema = z.object({
 
 export function useSignIn() {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [isLoading, setIsLoading] = useState(false)
 
   const {
@@ -33,6 +35,7 @@ export function useSignIn() {
     try {
       const { token } = await signIn(values)
       localStorage.setItem('token', token)
+      queryClient.clear()   // clear any stale cache from a previous session
       router.push('/dashboard')
     } catch (err) {
       setError('root', { message: err instanceof Error ? err.message : 'Sign in failed' })
