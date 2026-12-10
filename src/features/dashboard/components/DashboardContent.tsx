@@ -4,7 +4,9 @@ import { StatsRow } from './StatsRow'
 import { SpendingBreakdown } from './SpendingBreakdown'
 import { PendingRequestsCard } from './PendingRequestsCard'
 import { DashboardSkeleton } from './DashboardSkeleton'
+import { SLABanner } from './SLABanner'
 import { useDashboard } from '../hooks/useDashboard'
+import { useSLA } from '../hooks/useSLA'
 
 function ErrorState({ message }: { message: string }) {
   return (
@@ -17,6 +19,7 @@ function ErrorState({ message }: { message: string }) {
 
 export function DashboardContent() {
   const state = useDashboard()
+  const sla = useSLA()
 
   if (state.status === 'loading') return <DashboardSkeleton />
   if (state.status === 'error') return <ErrorState message={state.message} />
@@ -25,6 +28,7 @@ export function DashboardContent() {
 
   return (
     <div className="flex flex-col gap-6">
+      {sla.data && sla.data.overdue_count > 0 && <SLABanner data={sla.data} />}
       <StatsRow stats={stats} />
       <SpendingBreakdown spending={spending} />
       <PendingRequestsCard requests={pending_requests} />
