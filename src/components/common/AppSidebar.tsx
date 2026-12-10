@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { NavItems } from './NavItems'
 import { LogoutButton } from './LogoutButton'
+import { NotificationBell } from '@/features/notifications/components/NotificationBell'
 
 function OrvaneWordmark() {
   return (
@@ -29,7 +30,11 @@ export function AppSidebar() {
       <div className="flex-1 px-3 py-4">
         <NavItems />
       </div>
-      <div className="px-3 py-4 border-t border-slate-100">
+      <div className="px-3 py-4 border-t border-slate-100 flex flex-col gap-2">
+        <div className="flex items-center justify-between px-1">
+          <span className="text-xs text-slate-400">Notifications</span>
+          <NotificationBell />
+        </div>
         <LogoutButton />
       </div>
     </aside>

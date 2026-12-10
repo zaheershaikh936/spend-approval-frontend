@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Button } from '@/components/ui/button'
 import { NavItems } from './NavItems'
 import { LogoutButton } from './LogoutButton'
+import { NotificationBell } from '@/features/notifications/components/NotificationBell'
 
 export function MobileHeader() {
   const [open, setOpen] = useState(false)
@@ -20,9 +21,12 @@ export function MobileHeader() {
         <span className="text-sm font-semibold tracking-tight text-foreground">Orvane</span>
       </Link>
 
-      <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label="Open navigation">
-        <Menu size={18} />
-      </Button>
+      <div className="flex items-center gap-1">
+        <NotificationBell />
+        <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label="Open navigation">
+          <Menu size={18} />
+        </Button>
+      </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="left" className="w-64 p-0 flex flex-col">
