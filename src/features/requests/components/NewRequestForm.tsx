@@ -1,14 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { DescriptionFields } from './DescriptionFields'
 import { AmountCurrencyFields } from './AmountCurrencyFields'
 import { CategoryProjectFields } from './CategoryProjectFields'
 import { QuoteUpload } from './QuoteUpload'
 import { FormStepper } from './FormStepper'
+import { DraftBanner } from './DraftBanner'
 import { useNewRequest } from '../hooks/useNewRequest'
 import { useRequestConfig } from '../hooks/useRequestConfig'
+import { useDraftSaving } from '../hooks/useDraftSaving'
 import { ChevronLeft, ChevronRight, FileText, DollarSign, Tag, Paperclip } from 'lucide-react'
 
 const STEPS = [
@@ -41,9 +43,17 @@ const STEP_FIELDS: StepField[] = [
 
 export function NewRequestForm() {
   const [step, setStep] = useState(0)
-  const { form, isSubmitting, quoteFile, setQuoteFile, onSubmit } = useNewRequest(
-    () => setStep(0)
-  )
+  // Use a ref so the discard fn is always current inside the onReset callback
+  const discardRef = useRef<() => void>(() => {})
+
+  const { form, isSubmitting, quoteFile, setQuoteFile, onSubmit } = useNewRequest(() => {
+    setStep(0)
+    discardRef.current()
+  })
+
+  const { hasDraft, savedAt, restore, discard } = useDraftSaving(form.watch, form.setValue)
+  discardRef.current = discard
+
   const { register, control, watch, trigger, formState: { errors } } = form
   const configState = useRequestConfig()
 
@@ -67,6 +77,15 @@ export function NewRequestForm() {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Draft restore banner */}
+      {hasDraft && (
+        <DraftBanner
+          savedAt={savedAt}
+          onRestore={restore}
+          onDiscard={discard}
+        />
+      )}
+
       {/* Stepper */}
       <FormStepper steps={STEPS} currentStep={step} />
 
