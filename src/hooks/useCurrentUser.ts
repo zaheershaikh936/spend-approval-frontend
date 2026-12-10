@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 
-type JwtPayload = { sub: string; role: string; exp: number }
+type JwtPayload = { sub: string; email: string; role: string; exp: number }
 
 function decodeJwt(token: string): JwtPayload | null {
   try {
